@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWS SCD Badge Maker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'aws-purple': '#7D3CFF',
+                        'aws-dark': '#1a1a2e',
+                        'aws-darker': '#16213e',
+                        'aws-cyan': '#00d4ff'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-aws-dark text-white min-h-screen">
+    <!-- Header -->
+    <header class="flex justify-between items-center p-6 max-w-7xl mx-auto">
+        <div>
+            <h1 class="text-4xl font-bold text-white mb-2">AWS SCD Badge Maker</h1>
+            <p class="text-gray-300">Create your event badge in seconds.</p>
+        </div>
+        <div class="w-16 h-16 bg-aws-purple rounded-lg flex items-center justify-center">
+            <svg class="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+            </svg>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto px-6 pb-12">
+        <div class="grid lg:grid-cols-2 gap-8">
+            <!-- Left Panel -->
+            <div class="space-y-8">
+                <!-- Section 1: Choose Template -->
+                <section class="bg-aws-darker rounded-xl p-6">
+                    <h2 class="text-2xl font-semibold mb-4">Choose a Template</h2>
+                    <div class="flex gap-4 mb-4">
+                        <button id="attendingTab" class="template-tab active flex items-center gap-2 px-6 py-3 rounded-full bg-aws-purple text-white transition-all duration-200 hover:scale-105">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            Attending
+                        </button>
+                        <button id="speakerTab" class="template-tab flex items-center gap-2 px-6 py-3 rounded-full bg-gray-600 text-white transition-all duration-200 hover:scale-105">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M7 4V2a1 1 0 011-1h8a1 1 0 011 1v2h3a1 1 0 011 1v1a1 1 0 01-1 1h-1v9a3 3 0 01-3 3H8a3 3 0 01-3-3V7H4a1 1 0 01-1-1V5a1 1 0 011-1h3z"/>
+                            </svg>
+                            Speaker
+                        </button>
+                    </div>
+                    <p id="templateDescription" class="text-gray-400">This will generate an Attending badge.</p>
+                    
+                    <!-- Name Input -->
+                    <div class="mt-6">
+                        <label for="nameInput" class="block text-sm font-medium mb-2">Your Name</label>
+                        <input type="text" id="nameInput" placeholder="Enter your full name" class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:border-aws-purple focus:outline-none transition-colors">
+                    </div>
+                </section>
+
+                <!-- Section 2: Upload & Adjust Photo -->
+                <section class="bg-aws-darker rounded-xl p-6">
+                    <h2 class="text-2xl font-semibold mb-4">Upload & Adjust Photo</h2>
+                    <div id="uploadArea" class="border-2 border-dashed border-gray-500 rounded-xl p-8 text-center mb-4 transition-colors hover:border-aws-purple">
+                        <svg class="w-12 h-12 mx-auto mb-4 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+                        </svg>
+                        <p class="text-gray-300 mb-4">Upload a clear headshot or portrait photo</p>
+                        <button id="uploadBtn" class="bg-aws-purple hover:bg-purple-600 px-6 py-2 rounded-lg transition-all duration-200 hover:scale-102">
+                            Upload Photo
+                        </button>
+                        <input type="file" id="photoInput" accept="image/*" class="hidden">
+                    </div>
+
+                    <!-- Photo Controls -->
+                    <div id="photoControls" class="space-y-4 hidden">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Zoom</label>
+                            <input type="range" id="zoomSlider" min="0.5" max="2" step="0.1" value="1" class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer slider">
+                        </div>
+                        <button id="fitToFrame" class="bg-gray-600 hover:bg-gray-500 px-4 py-2 rounded-lg transition-all duration-200 hover:scale-102">
+                            Fit to Frame
+                        </button>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Right Panel - Badge Preview -->
+            <div class="flex justify-center">
+                <div id="badgeCard" class="bg-aws-dark text-white rounded-2xl p-8 w-96 h-auto shadow-2xl border border-aws-purple" style="box-shadow: 0 0 25px rgba(125, 60, 255, 0.25);">
+                    <!-- Badge Header -->
+                    <div class="text-center mb-6">
+                        <h3 id="badgeTitle" class="text-2xl font-bold text-aws-purple mb-2">Thrilled to be Attending</h3>
+                        <h4 class="text-xl font-semibold text-gray-200">AWS Student Community Day</h4>
+                        <p class="text-lg text-gray-300">Parul University</p>
+                    </div>
+
+                    <!-- Photo Frame -->
+                    <div class="relative w-32 h-32 mx-auto mb-4 bg-gray-100 rounded-lg overflow-hidden border-2 border-gray-200" style="box-shadow: 0 0 20px rgba(125, 60, 255, 0.3);">
+                        <div id="photoContainer" class="w-full h-full relative cursor-move">
+                            <img id="userPhoto" class="absolute opacity-0 transition-opacity duration-300" style="transform-origin: center;">
+                        </div>
+                    </div>
+                    
+                    <!-- Name Display -->
+                    <div class="text-center mb-6">
+                        <h5 id="badgeName" class="text-lg font-semibold text-aws-purple">Your Name</h5>
+                    </div>
+
+                    <!-- Event Details -->
+                    <div class="space-y-3 mb-6">
+                        <div class="flex items-center gap-3">
+                            <svg class="w-5 h-5 text-aws-purple" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/>
+                            </svg>
+                            <span class="text-gray-300">December 13, 2025</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <svg class="w-5 h-5 text-aws-purple" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                            </svg>
+                            <span class="text-gray-300">Medical Auditorium PU</span>
+                        </div>
+                    </div>
+
+                    <!-- Supporter Icons -->
+                    <div class="flex justify-center gap-4">
+                        <div class="w-8 h-8 bg-aws-purple rounded flex items-center justify-center">
+                            <span class="text-white text-xs font-bold">AWS</span>
+                        </div>
+                        <div class="w-8 h-8 bg-gray-600 rounded flex items-center justify-center">
+                            <span class="text-white text-xs font-bold">PU</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Download Section -->
+        <div class="text-center mt-12">
+            <button id="downloadBtn" class="inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-aws-purple to-aws-cyan text-white rounded-full font-semibold text-lg transition-all duration-200 hover:scale-105 active:scale-95" style="box-shadow: 0 0 20px rgba(125, 60, 255, 0.4);">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z"/>
+                </svg>
+                Download PNG
+            </button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
